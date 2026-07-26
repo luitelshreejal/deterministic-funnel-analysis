@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Site Engagement Funnel Engine</title>
+<style>
+  :root{
+    --bg:#0b0f18; --panel:#0f1420; --panel2:#141b2b; --border:#222c40;
+    --fg:#e6e9f0; --muted:#8b98b0; --accent:#5b8def; --accent2:#6f9ff0;
+    --pos:#3fb950; --neg:#f85149; --warn:#f0883e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent2)}
+  header{padding:26px 32px 18px;border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,#101728,#0b0f18)}
+  h1{margin:0;font-size:21px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 32px 80px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:18px 20px;margin-bottom:18px}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch}
+  .models{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 4px}
+  .model{border:1px solid var(--border);border-radius:10px;padding:14px;
+    cursor:pointer;background:var(--panel2);transition:.15s;position:relative}
+  .model:hover{border-color:var(--accent)}
+  .model.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;
+    background:#16233d}
+  .model .name{font-weight:600}
+  .model .id{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);
+    margin:4px 0}
+  .model .blurb{font-size:12px;color:var(--muted)}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
+    border:1px solid var(--border)}
+  .badge.ok{color:var(--pos);border-color:#1c3b26;background:#0f2417}
+  .badge.no{color:var(--neg);border-color:#3b1c1c;background:#241010}
+  .controls{display:flex;gap:14px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  button.run{background:var(--accent);color:#fff;border:0;border-radius:9px;
+    padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer}
+  button.run:hover{background:var(--accent2)}
+  button.run:disabled{opacity:.5;cursor:not-allowed}
+  label.chk{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .kpi{background:var(--panel2);border:1px solid var(--border);border-radius:10px;
+    padding:12px 14px}
+  .kpi .v{font-size:22px;font-weight:700}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .step{scroll-margin-top:20px}
+  .step h2{font-size:16px;margin:0 0 2px;display:flex;align-items:center;gap:10px}
+  .step .tag{font-family:ui-monospace,monospace;font-size:11px;color:var(--accent2);
+    border:1px solid var(--border);padding:1px 7px;border-radius:6px}
+  .step .desc{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .read{background:var(--panel2);border-left:3px solid var(--accent);
+    border-radius:0 8px 8px 0;padding:11px 14px;margin-top:12px;font-size:14px}
+  .read b{color:var(--accent2)}
+  .figs img{width:100%;border-radius:8px;border:1px solid var(--border);margin-top:10px;
+    background:#0f1420}
+  .flag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;
+    margin-left:6px}
+  .flag.derived{background:#241010;color:var(--neg);border:1px solid #3b1c1c}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  th,td{border:1px solid var(--border);padding:6px 9px;text-align:left}
+  th{background:var(--panel2);color:var(--muted);font-weight:600}
+  .summary{background:linear-gradient(180deg,#12203a,#0f1420);
+    border:1px solid var(--accent)}
+  .summary h2{color:#fff}
+  .sblock{margin:10px 0}
+  .sblock .h{font-size:12px;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--muted);margin-bottom:2px}
+  ol.plan{margin:8px 0 0;padding-left:20px}
+  ol.plan li{margin:4px 0}
+  .spinner{display:inline-block;width:15px;height:15px;border:2px solid #ffffff55;
+    border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;
+    vertical-align:-2px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .err{color:var(--neg);font-size:13px;white-space:pre-wrap;font-family:ui-monospace,monospace}
+  .muted{color:var(--muted)}
+  .toc{position:sticky;top:0;background:var(--bg);padding:8px 0;font-size:12px;
+    display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);
+    margin-bottom:16px;z-index:5}
+  .toc a{color:var(--muted);text-decoration:none;border:1px solid var(--border);
+    padding:2px 8px;border-radius:6px}
+  .toc a:hover{color:var(--fg);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Site Engagement Funnel Engine</h1>
+  <div class="sub">Deterministic pandas pipeline · LLM interpretation at the leaves ·
+    clinical-trial site engagement readout</div>
+</header>
+
+<div class="wrap">
+  <!-- Setup card -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><b>1 · Choose interpretation model</b>
+        <div class="muted" style="font-size:12.5px">The numbers &amp; charts are
+          computed deterministically. The model only writes the hedged read-outs.</div>
+      </div>
+      <div id="keyStatus"></div>
+    </div>
+    <div class="models" id="models"></div>
+    <div class="controls">
+      <button class="run" id="runBtn" disabled>Run analysis</button>
+      <label class="chk"><input type="checkbox" id="interpretChk" checked>
+        Generate LLM interpretation</label>
+      <span class="muted" id="dataStatus"></span>
+    </div>
+    <div id="setupErr" class="err" style="margin-top:10px"></div>
+  </div>
+
+  <div id="output"></div>
+</div>
+
+<script>
+const STEPS = [
+  ["step0","STEP 0","Metric-integrity gate","Is projected_enrolls observed or derived? (blocking)"],
+  ["step1","STEP 1","Data-integrity gate","Shape, nulls, monotonicity, grain. (blocking)"],
+  ["step2","STEP 2","Contribution analysis","Who drives cumulative projected enrollment — concentration risk."],
+  ["step3","STEP 3","Funnel at three grains","Pooled / per-site / site×week — where does the funnel break?"],
+  ["step4","STEP 4","Zero-target segmentation","Actionable (high-demand) vs benign (ramp) zero rows."],
+  ["step5","STEP 5","Anomaly / spike scan","Largest WoW jumps — organic (SVB moved) vs artifact."],
+  ["step6","STEP 6","Driver analysis (within-site fixed effects)","One lever per regression, entangled columns excluded."],
+  ["step7","STEP 7","Correlation heatmap","What moves with the target — directional only at this n."],
+  ["step8","STEP 8","Effort vs outcome","Does working leads faster/harder buy bookings?"],
+  ["step9","STEP 9","Good vs bad benchmark","Median split — which metrics separate winners."],
+  ["step10","STEP 10","Trend / trajectory","Who is rising vs dying over the six weeks."],
+];
+
+let selectedModel = null;
+let cfg = null;
+
+async function loadConfig(){
+  const r = await fetch('/api/config');
+  cfg = await r.json();
+  selectedModel = cfg.default_model;
+  const box = document.getElementById('models');
+  box.innerHTML = '';
+  cfg.models.forEach(m=>{
+    const el = document.createElement('div');
+    el.className = 'model' + (m.key===selectedModel?' sel':'');
+    el.innerHTML = `<div class="name">${m.label}</div>
+      <div class="id">${m.id}</div><div class="blurb">${m.blurb}</div>`;
+    el.onclick = ()=>{selectedModel=m.key;
+      document.querySelectorAll('.model').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');};
+    box.appendChild(el);
+  });
+  const ks = document.getElementById('keyStatus');
+  ks.innerHTML = cfg.api_key_present
+    ? '<span class="badge ok">● API key loaded</span>'
+    : '<span class="badge no">● No API key in .env</span>';
+  document.getElementById('dataStatus').textContent =
+    (cfg.data_present?'✓ ':'✗ ') + cfg.data_file;
+  const chk = document.getElementById('interpretChk');
+  if(!cfg.api_key_present){
+    chk.checked=false; chk.disabled=true;
+    document.getElementById('setupErr').textContent =
+      'No key found. Copy .env.example → .env and paste ANTHROPIC_API_KEY to enable '
+      + 'model interpretation. You can still run the deterministic numbers + charts.';
+  }
+  document.getElementById('runBtn').disabled = !cfg.data_present;
+}
+
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+async function run(){
+  const btn = document.getElementById('runBtn');
+  const interpret = document.getElementById('interpretChk').checked;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Running pipeline…';
+  document.getElementById('setupErr').textContent='';
+  try{
+    const r = await fetch('/api/run',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:selectedModel, interpret})});
+    const data = await r.json();
+    if(data.error){document.getElementById('setupErr').textContent=data.error;return;}
+    render(data);
+  }catch(e){
+    document.getElementById('setupErr').textContent = 'Request failed: '+e;
+  }finally{
+    btn.disabled=false; btn.textContent='Run analysis';
+  }
+}
+
+function figHtml(figs, step){
+  if(!figs || !figs[step]) return '';
+  return '<div class="figs">' +
+    Object.values(figs[step]).map(src=>`<img src="${src}">`).join('') + '</div>';
+}
+
+function render(data){
+  const out = document.getElementById('output');
+  const n = data.numbers, figs = data.figures;
+  const reads = data.interpretation ? data.interpretation.reads : null;
+  const derived = n.step0.TARGET_DERIVED;
+
+  let toc = '<div class="toc"><a href="#meta">Overview</a>' +
+    STEPS.map(s=>`<a href="#${s[0]}">${s[1].replace('STEP ','S')}</a>`).join('') +
+    '<a href="#summary">Summary</a></div>';
+
+  // Overview / meta
+  let html = `<div id="meta" class="card step">
+    <h2>Overview</h2>
+    <div class="desc">Unit of analysis: ${esc(data.meta.unit_of_analysis)}.
+      Funnel order: ${data.meta.funnel_order.join(' → ')}.</div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${data.meta.rows}</div><div class="l">site-week rows</div></div>
+      <div class="kpi"><div class="v">${data.meta.sites}</div><div class="l">sites</div></div>
+      <div class="kpi"><div class="v">${data.meta.weeks}</div><div class="l">weeks</div></div>
+      <div class="kpi"><div class="v">${n.step2.grand_total}</div><div class="l">total projected enrolls</div></div>
+      <div class="kpi"><div class="v">${n.step3.bottleneck_pct}%</div><div class="l">bottleneck conv. rate</div></div>
+    </div>`;
+  if(data.interpretation){
+    html += `<div class="muted" style="font-size:12px;margin-top:10px">
+      Interpreted by <b>${esc(data.interpretation.model_label)}</b>
+      (${esc(data.interpretation.model_id)}) ·
+      ${data.interpretation.usage.input_tokens} in / ${data.interpretation.usage.output_tokens} out tokens</div>`;
+  } else if(data.interpretation_error){
+    html += `<div class="err" style="margin-top:10px">Interpretation skipped: ${esc(data.interpretation_error)}</div>`;
+  } else {
+    html += `<div class="muted" style="font-size:12px;margin-top:10px">Numbers &amp; charts only (LLM interpretation off).</div>`;
+  }
+  html += `</div>`;
+
+  // Steps
+  STEPS.forEach(([key,tag,title,desc])=>{
+    const readTxt = reads && reads[key] ? reads[key] : null;
+    let extra = '';
+    if(key==='step0' && derived)
+      extra = '<span class="flag derived">TARGET_DERIVED — entangled: '+
+        n.step0.entangled_columns.join(', ')+'</span>';
+
+    // small computed detail tables for the most decision-relevant steps
+    let detail = '';
+    if(key==='step2') detail = tableFromShares(n.step2.shares_pct, n.step2.top_contributor);
+    if(key==='step6') detail = driverTable(n.step6);
+    if(key==='step10') detail = trendTable(n.step10);
+
+    html += `<div id="${key}" class="card step">
+      <h2><span class="tag">${tag}</span>${esc(title)}${extra}</h2>
+      <div class="desc">${esc(desc)}</div>
+      ${detail}
+      ${figHtml(figs,key)}
+      ${readTxt?`<div class="read"><b>Read:</b> ${esc(readTxt)}</div>`:''}
+    </div>`;
+  });
+
+  // Summary
+  if(reads && reads.summary){
+    const s = reads.summary;
+    html += `<div id="summary" class="card step summary">
+      <h2>Summary &amp; action plan</h2>
+      ${sblock('Concentration risk',s.concentration_risk)}
+      ${sblock('Bottleneck stage',s.bottleneck_stage)}
+      ${sblock('Urgent-intervention site',s.urgent_site)}
+      ${sblock('Actionable zero rows',s.actionable_zeros)}
+      ${sblock('Misallocated-lead finding',s.misallocated_lead)}
+      <div class="sblock"><div class="h">Action plan</div>
+        <ol class="plan">${(s.action_plan||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ol></div>
+    </div>`;
+  }
+
+  out.innerHTML = toc + html;
+  window.scrollTo({top:document.getElementById('meta').offsetTop-10,behavior:'smooth'});
+}
+
+function sblock(h,t){return `<div class="sblock"><div class="h">${h}</div><div>${esc(t||'—')}</div></div>`;}
+
+function tableFromShares(shares, top){
+  let rows = Object.entries(shares).map(([s,v])=>
+    `<tr><td>${esc(s)}${s===top?' <span class="badge">top</span>':''}</td><td>${v}%</td></tr>`).join('');
+  return `<table><tr><th>Site</th><th>Cumulative share</th></tr>${rows}</table>`;
+}
+function driverTable(s6){
+  let rows = s6.levers_ranked.map(r=>
+    `<tr><td>${esc(r.lever)}</td><td>${r.beta_per_sd}</td><td>${r.t} ${r.sig_mark||''}</td>
+     <td>${r.significant?'sig.':'<span class="muted">noise</span>'}</td></tr>`).join('');
+  return `<div class="muted" style="font-size:12px">Excluded (entangled): ${s6.excluded_entangled.join(', ')||'none'} · dof=${s6.dof}</div>
+    <table><tr><th>Lever</th><th>β /+1 SD</th><th>t (|t|&gt;2**, &gt;2.8***)</th><th></th></tr>${rows}</table>`;
+}
+function trendTable(s10){
+  let rows = Object.entries(s10.slopes_per_week).map(([s,v])=>
+    `<tr><td>${esc(s)}</td><td style="color:${v>=0?'var(--pos)':'var(--neg)'}">${v>=0?'+':''}${v}/wk</td></tr>`).join('');
+  return `<table><tr><th>Site</th><th>projected_enrolls slope</th></tr>${rows}</table>`;
+}
+
+document.getElementById('runBtn').onclick = run;
+loadConfig().catch(e=>{document.getElementById('setupErr').textContent='Failed to load config: '+e;});
+</script>
+</body>
+</html>

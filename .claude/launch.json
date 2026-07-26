@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "engine",
+      "runtimeExecutable": "/Users/shreejalluitel/Downloads/claude_projects/automated-engine/.venv/bin/python3",
+      "runtimeArgs": ["backend/app.py"],
+      "port": 5001
+    }
+  ]
+}
